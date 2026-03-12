@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Kegiatan Harian</title>
     <style>
-        /* === CSS: Untuk mengatur tampilan agar menarik === */
+        /* === CSS: Mengatur Tampilan === */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -25,17 +25,38 @@
         .container {
             background-color: white;
             width: 100%;
-            max-width: 400px;
+            max-width: 450px;
             border-radius: 15px;
             box-shadow: 0 10px 20px rgba(0,0,0,0.1);
             padding: 30px 20px;
+        }
+
+        /* Gaya untuk Tanggal dan Waktu */
+        .datetime-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #eee;
+        }
+
+        .time {
+            font-size: 32px;
+            font-weight: bold;
+            color: #74ebd5;
+            letter-spacing: 2px;
+        }
+
+        .date {
+            font-size: 14px;
+            color: #777;
+            margin-top: 5px;
         }
 
         h1 {
             text-align: center;
             color: #333;
             margin-bottom: 20px;
-            font-size: 24px;
+            font-size: 22px;
         }
 
         .input-area {
@@ -99,7 +120,6 @@
             cursor: pointer;
         }
 
-        /* Gaya untuk tugas yang sudah selesai */
         .completed .task-text {
             text-decoration: line-through;
             color: #aaa;
@@ -124,6 +144,11 @@
 <body>
 
     <div class="container">
+        <div class="datetime-wrapper">
+            <div id="currentTime" class="time">00:00:00</div>
+            <div id="currentDate" class="date">Memuat tanggal...</div>
+        </div>
+
         <h1>Kegiatan Hari Ini</h1>
         
         <div class="input-area">
@@ -136,12 +161,33 @@
     </div>
 
     <script>
-        // === JavaScript: Untuk membuat aplikasi berfungsi ===
+        // === JavaScript: Logika Aplikasi ===
 
+        // 1. Fitur Waktu dan Tanggal Real-time
+        function updateDateTime() {
+            const now = new Date();
+            
+            // Format Waktu (Jam:Menit:Detik)
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            const timeString = now.toLocaleTimeString('id-ID', timeOptions);
+            
+            // Format Tanggal (Nama Hari, Tanggal Bulan Tahun)
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('id-ID', dateOptions);
+
+            // Menampilkan ke layar
+            document.getElementById('currentTime').innerText = timeString.replace(/\./g, ':'); // Mengganti titik dengan titik dua jika ada
+            document.getElementById('currentDate').innerText = dateString;
+        }
+
+        // Jalankan fungsi updateDateTime setiap 1000 milidetik (1 detik)
+        setInterval(updateDateTime, 1000);
+        updateDateTime(); // Panggil sekali di awal agar tidak menunggu 1 detik pertama
+
+        // 2. Fitur Daftar Kegiatan (To-Do List)
         const taskInput = document.getElementById('taskInput');
         const taskList = document.getElementById('taskList');
 
-        // Fungsi untuk menambahkan kegiatan
         function addTask() {
             const taskValue = taskInput.value.trim();
 
@@ -150,20 +196,16 @@
                 return;
             }
 
-            // Membuat elemen list (li) baru
             const li = document.createElement('li');
 
-            // Membuat elemen teks kegiatan
             const span = document.createElement('span');
             span.className = 'task-text';
             span.innerText = taskValue;
             
-            // Fitur: Coret kegiatan jika diklik (tanda sudah selesai)
             span.onclick = function() {
                 li.classList.toggle('completed');
             };
 
-            // Membuat tombol hapus
             const deleteBtn = document.createElement('button');
             deleteBtn.innerText = 'Hapus';
             deleteBtn.className = 'delete-btn';
@@ -171,18 +213,13 @@
                 taskList.removeChild(li);
             };
 
-            // Memasukkan teks dan tombol ke dalam list
             li.appendChild(span);
             li.appendChild(deleteBtn);
-
-            // Memasukkan list ke dalam ul
             taskList.appendChild(li);
 
-            // Mengosongkan kolom input setelah ditambah
             taskInput.value = "";
         }
 
-        // Fitur: Tekan 'Enter' di keyboard untuk menambah kegiatan
         taskInput.addEventListener("keypress", function(event) {
             if (event.key === "Enter") {
                 event.preventDefault();
